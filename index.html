@@ -105,14 +105,22 @@ body.dark .lotus-card{
 .quiz .opt{display:flex;align-items:center;gap:14px;padding:13px 16px;margin:12px 0;border-radius:12px;font-size:16px;line-height:1.55;font-weight:450}
 .opt span{display:grid;place-items:center;background:var(--bg);color:var(--mut);border-radius:9px;flex:none;width:33px;height:33px;font-weight:700;font-size:14px}
 .opt.ok span,.opt.bad span,.opt.active span{background:var(--tone);color:var(--paper)}
-.ok{--tone:var(--good)}.bad{--tone:var(--bad)}.opt.active{--tone:var(--blue)}
+.ok{--tone:var(--good);--tone-fill:#087953}.bad{--tone:var(--bad);--tone-fill:#bf354c}.opt.active{--tone:var(--blue)}
+body.dark .ok{--tone-fill:#0e7a54}
+body.dark .bad{--tone-fill:#b9243b}
 .opt svg{margin-left:auto;flex:none;color:inherit}
-.opt.locked{cursor:default}.opt.locked:not(.ok,.bad){background:var(--paper);color:var(--ink)}
+.opt.locked{cursor:default}.opt.locked:not(.ok,.bad),.opt.locked:not(.ok,.bad):hover{background:var(--paper);color:var(--ink);border-color:var(--line)}
 .opt:not(.locked):hover{border-color:var(--blue)}
 .nums button.current{box-shadow:inset 0 0 0 2px var(--blue);border-color:var(--blue)}
 .current:not(.ok,.bad){background:var(--light);color:var(--blue)}
 .verdict{display:block;margin:20px 0 10px;font-size:17px}
 @media(max-width:720px){.quiz .opt{padding:11px;gap:10px}.opt span{width:29px;height:29px}}
+
+.quiz button.opt.locked:is(.ok,.bad),.quiz button.opt.locked:is(.ok,.bad):hover,.nums button:is(.ok,.bad),.nums button:is(.ok,.bad):hover{background:var(--tone-fill);color:#ffffff;border-color:var(--tone-fill);box-shadow:none;outline-color:var(--tone-fill)}
+.quiz .opt.locked:is(.ok,.bad) span{background:#ffffff;color:var(--tone-fill)}
+.nums button.current:is(.ok,.bad){box-shadow:inset 0 0 0 2px var(--paper),inset 0 0 0 4px var(--tone-fill)}
+.quiz button.opt.active,.quiz button.opt.active:hover,.nums button.active{background:var(--ink);color:var(--paper);border-color:var(--ink);box-shadow:none}
+.quiz button.opt.active span{background:var(--paper);color:var(--ink)}
 </style>
 <!-- Subtle TTHCM Heritage Backdrop: Trống Đồng Sun, Hoa Sen & Lăng Bác -->
 <div class="bg-emblem" aria-hidden="true">
