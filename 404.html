@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TTHCM Study · Tư tưởng Hồ Chí Minh</title>
+<script>
+(function () {
+  var base = "/tthcm-study";
+  var path = location.pathname || "/";
+  var rel = "";
+  if (path === base || path === base + "/") {
+    rel = "";
+  } else if (path.indexOf(base + "/") === 0) {
+    rel = path.slice(base.length + 1);
+  } else {
+    rel = path.replace(/^\/+/, "");
+  }
+  rel = rel.replace(/\/+$/, "");
+  var payload = {
+    route: rel,
+    search: location.search || "",
+    hash: location.hash || ""
+  };
+  var stored = false;
+  try {
+    sessionStorage.setItem("tthcm_spa_redirect", JSON.stringify(payload));
+    stored = true;
+  } catch (e) {}
+  if (stored) {
+    location.replace(base + "/");
+  } else {
+    location.replace(base + "/?__r=" + encodeURIComponent(rel) + (location.search ? "&" + location.search.slice(1) : "") + (location.hash || ""));
+  }
+})();
+</script>
+</head>
+<body></body>
+</html>

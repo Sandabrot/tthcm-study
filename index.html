@@ -1,4 +1,41 @@
 <!doctype html><html lang=vi><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>TTHCM Study · Tư tưởng Hồ Chí Minh</title>
+<script>
+(function () {
+  var canPush = location.protocol === "http:" || location.protocol === "https:";
+  if (!canPush) return;
+  var base = "";
+  var p = location.pathname || "/";
+  if (p === "/tthcm-study" || p.indexOf("/tthcm-study/") === 0) base = "/tthcm-study";
+  window.__TTHCM_BASE = base;
+
+  var restored = null;
+  try {
+    var raw = sessionStorage.getItem("tthcm_spa_redirect");
+    if (raw) {
+      sessionStorage.removeItem("tthcm_spa_redirect");
+      restored = JSON.parse(raw);
+    }
+  } catch (e) {}
+
+  if (!restored) {
+    var sp = new URLSearchParams(location.search);
+    if (sp.has("__r")) {
+      var r = sp.get("__r") || "";
+      sp.delete("__r");
+      var qStr = sp.toString();
+      restored = { route: r, search: qStr ? "?" + qStr : "", hash: location.hash || "" };
+    }
+  }
+
+  if (restored && typeof restored.route === "string") {
+    var cleanRoute = restored.route.replace(/^\/+|\/+$/g, "");
+    var target = (base || "") + "/" + cleanRoute + (restored.search || "") + (restored.hash || "");
+    try {
+      history.replaceState(null, "", target);
+    } catch (e) {}
+  }
+})();
+</script>
 <style>
 *{box-sizing:border-box}
 body{--bg:#fbf8f1;--paper:#ffffff;--ink:#2b1a14;--mut:#756054;--line:#ebe0d0;--blue:#b8292f;--light:#fdf1ec;--gold:#d99b1e;--good:#087953;--goodbg:#ecfbf5;--bad:#bf2b3e;--badbg:#fff0f2;margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Arial,sans-serif;position:relative;min-height:100dvh}
@@ -168,7 +205,47 @@ const D=original.concat(finals.map((q,i)=>({...q,c:6,id:original.length+i})))
 const groups=T.concat('Ôn thi cuối kỳ 2026–2027')
 const groupName=i=>i===6?'Cuối kỳ':'Chương '+(i+1)
 const slot="tthcm331",subjectId="TTHCM331"
-let s={answers:{},stars:{},logs:[]},page=3,r,timer
+const SLUGS=['','OnThongMinh','Flashcard','OnTheoChuong','NganHang','ThiThu','OnCauSai','CauDaLuu','LichSu','GhiNho']
+const CAN_PUSH_PATH=location.protocol==='http:'||location.protocol==='https:'
+const BASE_PATH=typeof window.__TTHCM_BASE==='string'?window.__TTHCM_BASE:(CAN_PUSH_PATH&&(location.pathname==='/tthcm-study'||location.pathname.indexOf('/tthcm-study/')===0)?'/tthcm-study':'')
+function getCurrentRoute(){
+ if(!CAN_PUSH_PATH){
+  const h=(location.hash||'').replace(/^#\/?/,'')
+  const [rt,qs]=h.split('?')
+  return {route:(rt||'').replace(/^\/+|\/+$/g,''),params:new URLSearchParams(qs||'')}
+ }
+ let p=location.pathname||'/'
+ if(BASE_PATH&&(p===BASE_PATH||p.indexOf(BASE_PATH+'/')===0))p=p.slice(BASE_PATH.length)
+ return {route:p.replace(/^\/+|\/+$/g,''),params:new URLSearchParams(location.search||'')}
+}
+function setUrl(route,paramsObj,replace=false){
+ const clean=(route||'').replace(/^\/+|\/+$/g,'')
+ const sp=new URLSearchParams()
+ if(paramsObj){
+  for(const [k,v] of Object.entries(paramsObj)){
+   if(v!==undefined&&v!==null&&String(v)!==''&&!(k==='ch'&&String(v)==='-1'))sp.set(k,String(v))
+  }
+ }
+ const qs=sp.toString()
+ if(!CAN_PUSH_PATH){
+  const targetHash='#/'+clean+(qs?'?'+qs:'')
+  if(location.hash!==targetHash){if(replace)location.replace(targetHash);else location.hash=targetHash}
+  return
+ }
+ const target=(BASE_PATH||'')+'/'+clean+(qs?'?'+qs:'')
+ if(location.pathname+location.search===target)return
+ try{if(replace)history.replaceState(null,'',target);else history.pushState(null,'',target)}catch{}
+}
+function routeTitle(rt){
+ if(!rt)return ''
+ const m=/^(?:Chuong|LythuyetC)(\d+)$/i.exec(rt)
+ if(m)return 'Chương '+m[1]
+ if(/^CuoiKy$/i.test(rt))return 'Ôn cuối kỳ'
+ if(/^LuyenTongHop$/i.test(rt))return 'Luyện tổng hợp 331 câu'
+ if(/^LuyenTap$/i.test(rt))return 'Luyện tập'
+ return ''
+}
+let s={answers:{},stars:{},logs:[]},page=0,r=null,timer
 function mergeFinals(base,extra){
  for(const k of ['answers','stars'])for(const [id,v] of Object.entries(extra[k]))base[k][original.length+Number(id)]=v
  base.logs.push(...extra.logs.map(x=>'Cuối kỳ · '+x))
@@ -191,26 +268,61 @@ document.body.classList.toggle('dark',!!s.dark)
 function save(){try{localStorage[slot]=JSON.stringify(s)}catch{} side()}
 let done=q=>q.id in s.answers,wrong=q=>s.answers[q.id]===false,star=q=>s.stars[q.id],chapter=i=>D.filter(q=>q.c===i),mix=a=>{a=a.slice();for(let i=a.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function side(){menu.innerHTML=titles.map((x,i)=>(i==0?'<small>HỌC TẬP</small>':i==6?'<small>CÁ NHÂN</small>':'')+'<button class="'+(page==i?'active':'')+'" onclick="go('+i+')"><span>'+icons[i]+'</span>'+x+(i==6?' · '+D.filter(wrong).length:i==7?' · '+D.filter(star).length:'')+'</button>').join('')
-stats.innerHTML='<br>Tiến độ ôn tập<br>'+bar(D)+'<br>Tự lưu trên trình duyệt này';crumb.innerHTML='' + 'Không gian ôn tập'+'　/　<b>'+titles[page]+'</b>'}
+stats.innerHTML='<br>Tiến độ ôn tập<br>'+bar(D)+'<br>Tự lưu trên trình duyệt này'
+const sub=r?routeTitle(r.route)||titles[page]:titles[page]
+crumb.innerHTML='Không gian ôn tập　/　<b>'+sub+'</b>'
+document.title=(r||page!==0)?sub+' · TTHCM Study':'TTHCM Study · Tư tưởng Hồ Chí Minh'}
 function bar(a){let n=a.filter(done).length;return '<progress value="'+n+'" max="'+a.length+'"></progress><footer>'+n+' / '+a.length+' đã học</footer>'}
-const btn=(x,f,p='')=>'<button class="'+p+'" onclick="'+f+'">'+x+'</button>',startBtn=(x,f)=>btn(x,f,'primary'),notes=()=>T.map((x,i)=>'<details><summary>'+groupName(i)+' · '+x+'</summary>'+N[i]+'</details>').join(''),filter=()=>'<select id=ch onchange="list()"><option value="-1">Tất cả 331 câu</option>'+groups.map((x,i)=>'<option value="'+i+'">'+groupName(i)+'</option>').join('')+'</select>'
-function go(i){clearInterval(timer);page=i;side();scrollTo(0,0);let a=D.filter(done),w=D.filter(wrong),h='<h1>'+titles[i]+'</h1>'
+const btn=(x,f,p='')=>'<button class="'+p+'" onclick="'+f+'">'+x+'</button>',startBtn=(x,f)=>btn(x,f,'primary'),notes=()=>T.map((x,i)=>'<details><summary>'+groupName(i)+' · '+x+'</summary>'+N[i]+'</details>').join(''),filter=(sel='-1')=>'<select id=ch onchange="window.list()"><option value="-1"'+(String(sel)==='-1'?' selected':'')+'>Tất cả 331 câu</option>'+groups.map((x,i)=>'<option value="'+i+'"'+(String(sel)===String(i)?' selected':'')+'>'+groupName(i)+'</option>').join('')+'</select>'
+function startChapter(j){
+ const rt=j===6?'CuoiKy':'Chuong'+(j+1)
+ if(s.run&&!s.run.end&&s.run.route===rt&&s.run.ids?.length){resume();return}
+ begin(chapter(j),0,{route:rt})
+}
+function go(i,opts={}){clearInterval(timer);r=null;page=i;if(s.inQuiz){s.inQuiz=false;try{localStorage[slot]=JSON.stringify(s)}catch{}}if(!opts.skipUrl)setUrl(SLUGS[i]||'',opts.params||null,!!opts.replace);side();scrollTo(0,0);let a=D.filter(done),w=D.filter(wrong),h='<h1>'+titles[i]+'</h1>'
 if(s.run)h+='<article class=row>Bài đang làm · Câu '+(s.run.i+1)+'/'+s.run.ids.length+btn('Tiếp tục','resume()')+'</article>'
 if(i===3||i===0){if(i===3)h=h.replace('Ôn theo chương','Ôn tập theo chương')
-if(i===0){const ck=chapter(6);h+='<article class="lotus-card"><svg class="lotus-card-bg" viewBox="0 0 220 160" fill="#ffe074" aria-hidden="true"><polygon points="154,10 159,25 175,25 162,34 167,49 154,40 141,49 146,34 133,25 149,25"/><path d="M110 42C94 68 94 102 110 126C126 102 126 68 110 42Z"/><path d="M110 126C78 108 58 84 60 58C82 66 100 88 110 126Z" opacity=".82"/><path d="M110 126C142 108 162 84 160 58C138 66 120 88 110 126Z" opacity=".82"/><path d="M108 130C62 128 34 108 24 84C52 82 82 100 108 130Z" opacity=".68"/><path d="M112 130C158 128 186 108 196 84C168 82 138 100 112 130Z" opacity=".68"/><path d="M62 142C86 152 134 152 158 142C140 156 80 156 62 142Z" opacity=".75"/></svg><div class=row><div><b>★ BỘ ĐỀ ÔN CUỐI KỲ</b><h2>'+ck.length+' câu trọng tâm ôn thi cuối kỳ</h2><div class=mut>Tổng hợp kiến thức cốt lõi 6 chương Tư tưởng Hồ Chí Minh · Luyện nhanh trước ngày thi</div></div><button class="btn-lotus" onclick="begin(chapter(6))">Luyện '+ck.length+' câu</button></div>'+bar(ck)+'</article><article>'+bar(D)+'<h3>'+ (a.length-w.length)+' câu đúng · '+w.length+' câu sai · '+(D.length-a.length)+' câu chưa học</h3></article>'}
-h+='<div class="row mut">' + D.length + ' câu hỏi · 6 chương + ôn cuối kỳ '+startBtn('▷　Luyện tổng hợp','begin(mix(D))')+'</div><div class=grid>'+groups.map((x,j)=>'<article style="--a:'+['#425bdd','#099786','#9955d6','#e78c24','#e35b80','#318dc6','#bf5225'][j]+'"><div><svg width="76" height="55" viewBox="0 0 80 58" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 13v34l36 9 36-9V13M9 6q18 0 31 11Q53 6 71 6v34q-16 0-31 11Q25 40 9 40Z M40 17v34M15 14q10 1 19 7M15 21q10 1 19 7M15 28q10 1 19 7M46 29q10-7 19-7M46 36q10-7 19-7"/><path fill="currentColor" d="M56 9v14l4-4 4 1V7Z"/></svg><label>'+groupName(j)+'</label><footer style="margin-top:10px">'+chapter(j).length+' câu</footer></div><h3>'+x+'</h3>'+bar(chapter(j)).replace('</footer>',btn('▶　Ôn chương','begin(chapter('+j+'))')+'</footer>').replace('<footer>','<footer class=row>')+'</article>').join('')+'</div><h2>Trọng tâm từng chương</h2>'+notes()}
+if(i===0){const ck=chapter(6);h+='<article class="lotus-card"><svg class="lotus-card-bg" viewBox="0 0 220 160" fill="#ffe074" aria-hidden="true"><polygon points="154,10 159,25 175,25 162,34 167,49 154,40 141,49 146,34 133,25 149,25"/><path d="M110 42C94 68 94 102 110 126C126 102 126 68 110 42Z"/><path d="M110 126C78 108 58 84 60 58C82 66 100 88 110 126Z" opacity=".82"/><path d="M110 126C142 108 162 84 160 58C138 66 120 88 110 126Z" opacity=".82"/><path d="M108 130C62 128 34 108 24 84C52 82 82 100 108 130Z" opacity=".68"/><path d="M112 130C158 128 186 108 196 84C168 82 138 100 112 130Z" opacity=".68"/><path d="M62 142C86 152 134 152 158 142C140 156 80 156 62 142Z" opacity=".75"/></svg><div class=row><div><b>★ BỘ ĐỀ ÔN CUỐI KỲ</b><h2>'+ck.length+' câu trọng tâm ôn thi cuối kỳ</h2><div class=mut>Tổng hợp kiến thức cốt lõi 6 chương Tư tưởng Hồ Chí Minh · Luyện nhanh trước ngày thi</div></div><button class="btn-lotus" onclick="startChapter(6)">Luyện '+ck.length+' câu</button></div>'+bar(ck)+'</article><article>'+bar(D)+'<h3>'+ (a.length-w.length)+' câu đúng · '+w.length+' câu sai · '+(D.length-a.length)+' câu chưa học</h3></article>'}
+h+='<div class="row mut">' + D.length + ' câu hỏi · 6 chương + ôn cuối kỳ '+startBtn('▷　Luyện tổng hợp','begin(mix(D),0,{route:\'LuyenTongHop\'})')+'</div><div class=grid>'+groups.map((x,j)=>'<article style="--a:'+['#425bdd','#099786','#9955d6','#e78c24','#e35b80','#318dc6','#bf5225'][j]+'"><div><svg width="76" height="55" viewBox="0 0 80 58" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 13v34l36 9 36-9V13M9 6q18 0 31 11Q53 6 71 6v34q-16 0-31 11Q25 40 9 40Z M40 17v34M15 14q10 1 19 7M15 21q10 1 19 7M15 28q10 1 19 7M46 29q10-7 19-7M46 36q10-7 19-7"/><path fill="currentColor" d="M56 9v14l4-4 4 1V7Z"/></svg><label>'+groupName(j)+'</label><footer style="margin-top:10px">'+chapter(j).length+' câu</footer></div><h3>'+x+'</h3>'+bar(chapter(j)).replace('</footer>',btn('▶　Ôn chương','startChapter('+j+')')+'</footer>').replace('<footer>','<footer class=row>')+'</article>').join('')+'</div><h2>Trọng tâm từng chương</h2>'+notes()}
 if(i===9)h+=notes()
-if(i===1)h+='<article>Ưu tiên câu sai, sau đó là câu chưa học. Mỗi lượt tối đa 20 câu.<p>'+startBtn('Bắt đầu','begin([...mix(D.filter(wrong)),...mix(D.filter(q=>!done(q))),...mix(D.filter(q=>done(q)&&!wrong(q)))].slice(0,20))')+'</p></article>'
-if(i===2||i===5)h+='<article class=row>'+filter().replace('onchange="list()"','')+(i===5?'<select id=count>'+[10,20,30,40,50].map(n=>'<option>'+n+'</option>').join('')+'</select> câu · 1 phút/câu. Nếu chương có ít câu hơn, đề lấy toàn bộ chương.':'Lật thẻ để xem đáp án.')+startBtn('Bắt đầu','begin(mix(+ch.value<0?D:chapter(+ch.value)).slice(0,'+(i===5?'+count.value':'D.length')+'),'+i+')')+'</article>'
-if([4,6,7].includes(i))h+='<article><input id=findq placeholder="Nhập từ khóa…" oninput="window.list()"><p class=row>'+filter()+'<span id=qty></span></p></article><div id=results></div>'
+if(i===1)h+='<article>Ưu tiên câu sai, sau đó là câu chưa học. Mỗi lượt tối đa 20 câu.<p>'+startBtn('Bắt đầu','begin([...mix(D.filter(wrong)),...mix(D.filter(q=>!done(q))),...mix(D.filter(q=>done(q)&&!wrong(q)))].slice(0,20),0,{route:\'OnThongMinh\'})')+'</p></article>'
+if(i===2||i===5)h+='<article class=row>'+filter().replace('onchange="window.list()"','')+(i===5?'<select id=count>'+[10,20,30,40,50].map(n=>'<option>'+n+'</option>').join('')+'</select> câu · 1 phút/câu. Nếu chương có ít câu hơn, đề lấy toàn bộ chương.':'Lật thẻ để xem đáp án.')+startBtn('Bắt đầu','begin(mix(+ch.value<0?D:chapter(+ch.value)).slice(0,'+(i===5?'+count.value':'D.length')+'),'+i+',{route:\''+(i===5?'ThiThu':'Flashcard')+'\'})')+'</article>'
+if([4,6,7].includes(i)){
+ const initCh=opts.params&&opts.params.get('ch')?opts.params.get('ch'):'-1'
+ const initQ=opts.params&&opts.params.get('q')?opts.params.get('q'):''
+ const escAttr=v=>String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')
+ h+='<article><input id=findq value="'+escAttr(initQ)+'" placeholder="Nhập từ khóa…" oninput="window.list()"><p class=row>'+filter(initCh)+'<span id=qty></span></p></article><div id=results></div>'
+}
 if(i===8)h+='<article>'+bar(D)+'</article>'+ (s.logs.map(x=>'<article>'+x.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</article>').join('')||'Chưa có lượt hoàn thành.')
-app.innerHTML=h;if([4,6,7].includes(i))list()}
+app.innerHTML=h;if([4,6,7].includes(i))list(true)}
 let pool
-function list(){pool=D.filter(q=>(page==4||(page==6?wrong(q):star(q)))&&(+ch.value<0||q.c==ch.value)&&[q.question,...q.options].join(' ').toLowerCase().includes(findq.value.trim().toLowerCase()));qty.innerHTML=pool.length?startBtn('Luyện '+pool.length+' câu','begin(pool)'):'Không có câu phù hợp';results.innerHTML=pool.map(q=>'<details><summary>'+groupName(q.c)+' · '+q.question+'</summary>'+q.options.map((x,j)=>'<p>'+'ABCD'[j]+'. '+x+'</p>').join('')+key(q)+btn(star(q)?'★ Bỏ lưu':'☆ Lưu','toggle('+q.id+');list()')+'</details>').join('')}
+function list(skipUrlSync=false){
+ const kwRaw=findq.value.trim(),kw=kwRaw.toLowerCase(),chVal=ch.value
+ if(!skipUrlSync&&[4,6,7].includes(page))setUrl(SLUGS[page],{ch:chVal,q:kwRaw},true)
+ pool=D.filter(q=>(page==4||(page==6?wrong(q):star(q)))&&(+chVal<0||q.c==chVal)&&[q.question,...q.options].join(' ').toLowerCase().includes(kw))
+ const rt=page===6?'OnCauSai':page===7?'CauDaLuu':'LuyenTap'
+ qty.innerHTML=pool.length?startBtn('Luyện '+pool.length+' câu','begin(pool,0,{route:\''+rt+'\'})'):'Không có câu phù hợp'
+ results.innerHTML=pool.map(q=>'<details><summary>'+groupName(q.c)+' · '+q.question+'</summary>'+q.options.map((x,j)=>'<p>'+'ABCD'[j]+'. '+x+'</p>').join('')+key(q)+btn(star(q)?'★ Bỏ lưu':'☆ Lưu','toggle('+q.id+');window.list(true)')+'</details>').join('')
+}
 function toggle(id){s.stars[id]=!s.stars[id];save()}
 function key(q){return '<p><b>Đáp án '+ 'ABCD'[q.answer]+' · '+q.options[q.answer]+'</b></p>'+(q.src?'<strong>Giải thích · '+q.src+'</strong><br>':'')+q.explanation+'<p></p>'}
-function begin(a,m=0){if(s.run&&!s.run.end&&!confirm('Thay bài đang làm bằng lượt mới?'))return;s.run={ids:a.map(q=>q.id),i:0,m,ans:{},until:Date.now()+60000*a.length};resume()}
-function resume(){r=s.run;clearInterval(timer);draw();if(r.m==5&&!r.end){timer=setInterval(tick,500);tick()}}
+function begin(a,m=0,opts={}){
+ if(!opts.silent&&s.run&&!s.run.end&&!confirm('Thay bài đang làm bằng lượt mới?'))return
+ const rt=opts.route||(m===5?'ThiThu':m===2?'Flashcard':'LuyenTap')
+ const startIdx=(typeof opts.startIdx==='number'&&opts.startIdx>=0&&opts.startIdx<a.length)?opts.startIdx:0
+ s.run={ids:a.map(q=>q.id),i:startIdx,m,ans:{},until:Date.now()+60000*a.length,route:rt,fromPage:page}
+ resume({skipUrl:opts.skipUrl,replace:opts.replace})
+}
+function resume(opts={}){
+ if(!s.run||!s.run.ids?.length)return
+ r=s.run
+ if(!r.route)r.route=r.m===5?'ThiThu':r.m===2?'Flashcard':'LuyenTap'
+ s.inQuiz=true
+ clearInterval(timer)
+ if(!opts.skipUrl)setUrl(r.route,null,!!opts.replace)
+ draw()
+ if(r.m==5&&!r.end){timer=setInterval(tick,500);tick()}
+}
 function tick(){let n=Math.ceil((r.until-Date.now())/1000);if(n<=0)return finish(true);document.getElementById('clock').textContent=Math.floor(n/60)+':'+String(n%60).padStart(2,'0')}
 function pick(j){if(r.m==5&&Date.now()>=r.until)return finish(true);let q=D[r.ids[r.i]];r.ans[r.i]=j;if(r.m!=5)s.answers[q.id]=j===q.answer;draw(true)}
 function misses(){return r.ids.filter((id,k)=>r.ans[k]!==D[id].answer).map(id=>D[id])}
@@ -218,7 +330,7 @@ function finish(auto=false){if(!auto&&Object.keys(r.ans).length<r.ids.length&&!c
 function panel(on){document.querySelector('.quiz')?.classList.toggle('open',on);locate()}
 function locate(){const p=document.querySelector('.nums p'),b=p?.querySelector('.current');if(!b||!p.clientHeight)return;const y=b.getBoundingClientRect().top-p.getBoundingClientRect().top;if(y<0||y+b.offsetHeight>p.clientHeight)p.scrollTop+=y-p.clientHeight/2+b.offsetHeight/2}
 function draw(keep=false){const pos=document.querySelector('.nums p')?.scrollTop||0;save();let i=r.i,q=D[r.ids[i]],n=r.ids.length,v=r.ans[i],show=r.end||r.m!=5&&v!=null,h='<div class=quiz><div>'
-if(r.end)h+='<article><h2>'+s.logs[0]+'</h2>'+(misses().length?startBtn('Làm lại câu sai và bỏ trống','begin(misses())'):'Hoàn thành tất cả câu!')+'</article>'
+if(r.end)h+='<article><h2>'+s.logs[0]+'</h2>'+(misses().length?startBtn('Làm lại câu sai và bỏ trống','begin(misses(),0,{route:\''+(r.route||'LuyenTap')+'\',silent:true})'):'Hoàn thành tất cả câu!')+'</article>'
 h+='<div class=row>'+btn('← Quay lại','go(page)')+'<button class=drawer onclick="panel(true)">☷ Câu '+(i+1)+'/'+n+'</button><b id=clock></b>'+btn(star(q)?'★ Đã lưu':'☆ Lưu câu','toggle('+q.id+');draw()')+'</div><article><label>'+groupName(q.c)+'　·　Câu '+(i+1)+' / '+n+'</label><h2>'+q.question+'</h2>'
 if(r.m==2&&!show)h+='<details><summary>Lật thẻ</summary>'+key(q)+btn('Chưa nhớ','pick(-1)')+startBtn('Đã nhớ','pick('+q.answer+')')+'</details>'
 else h+=q.options.map((x,j)=>{
@@ -245,7 +357,7 @@ async function restore(input){
  if(![subjectId,"TTHCM271","CK2627"].includes(subject)||!check(d.answers,bool)||!check(d.stars,bool)||!Array.isArray(d.logs)||!d.logs.every(x=>typeof x==='string'))throw Error()
  if(a&&(!Array.isArray(a.ids)||!a.ids.every(valid)||!valid(a.i)||a.i>=a.ids.length||![0,2,5].includes(a.m)||!Number.isFinite(a.until)||!check(a.ans,(v,k)=>k<a.ids.length&&Number.isInteger(v)&&(v>=0||a.m===2&&v===-1)&&v<D[a.ids[k]].options.length)))throw Error()
  let next={answers:d.answers,stars:d.stars,logs:d.logs,dark:!!d.dark}
- if(a)next.run={ids:a.ids,i:a.i,m:a.m,until:a.until,ans:a.ans}
+ if(a)next.run={ids:a.ids,i:a.i,m:a.m,until:a.until,ans:a.ans,route:typeof a.route==='string'?a.route:undefined,fromPage:Number.isInteger(a.fromPage)?a.fromPage:undefined}
  if(subject==="CK2627"){
  if(Object.keys(next.answers).concat(Object.keys(next.stars),next.run?.ids||[]).some(id=>+id>=60))throw Error()
  next=mergeFinals(JSON.parse(JSON.stringify(s)),next)
@@ -256,6 +368,85 @@ async function restore(input){
  localStorage[slot]=JSON.stringify(next);location.reload()}
  }catch{alert('Không thể nhập. Hãy chọn bản sao lưu JSON đúng bộ câu hỏi.')}
 }
-go(0)
-if(new URLSearchParams(location.search).has('cuoiky'))document.querySelector('.grid article:last-child')?.scrollIntoView?.({block:'center'})
+function applyRouteFromLocation(){
+ const {route,params}=getCurrentRoute()
+ const rt=route.trim(),rl=rt.toLowerCase()
+ const cauParam=Number(params.get('cau'))
+ const startIdx=(!Number.isNaN(cauParam)&&cauParam>=1)?cauParam-1:undefined
+
+ const chMatch=/^(?:chuong[-_]?|lythuyetc|c)(\d+)$/i.exec(rt)
+ if(chMatch){
+  const chNum=Number(chMatch[1])
+  if(chNum>=1&&chNum<=6){
+   const canonical='Chuong'+chNum
+   page=3
+   if(rt!==canonical)setUrl(canonical,startIdx!==undefined?{cau:startIdx+1}:null,true)
+   if(s.run&&!s.run.end&&s.run.route&&s.run.route.toLowerCase()===canonical.toLowerCase()&&s.run.ids?.length){
+    if(startIdx!==undefined&&startIdx<s.run.ids.length)s.run.i=startIdx
+    resume({skipUrl:true})
+   }else{
+    begin(chapter(chNum-1),0,{route:canonical,silent:true,skipUrl:true,startIdx})
+   }
+   return
+  }
+ }
+
+ if(rl==='cuoiky'||rl==='oncuoiky'||rl==='bo60cau'||rl==='60cau'){
+  const canonical='CuoiKy'
+  page=0
+  if(rt!==canonical)setUrl(canonical,startIdx!==undefined?{cau:startIdx+1}:null,true)
+  if(s.run&&!s.run.end&&s.run.route&&s.run.route.toLowerCase()===canonical.toLowerCase()&&s.run.ids?.length){
+   if(startIdx!==undefined&&startIdx<s.run.ids.length)s.run.i=startIdx
+   resume({skipUrl:true})
+  }else{
+   begin(chapter(6),0,{route:canonical,silent:true,skipUrl:true,startIdx})
+  }
+  return
+ }
+
+ if(rl==='luyentonghop'||rl==='tonghop'){
+  const canonical='LuyenTongHop'
+  page=3
+  if(rt!==canonical)setUrl(canonical,null,true)
+  if(s.run&&!s.run.end&&s.run.route&&s.run.route.toLowerCase()===canonical.toLowerCase()&&s.run.ids?.length){
+   resume({skipUrl:true})
+  }else{
+   begin(mix(D),0,{route:canonical,silent:true,skipUrl:true})
+  }
+  return
+ }
+
+ if(rl==='luyentap'){
+  if(s.run&&!s.run.end&&s.run.route&&s.run.route.toLowerCase()==='luyentap'&&s.run.ids?.length){
+   page=typeof s.run.fromPage==='number'?s.run.fromPage:4
+   resume({skipUrl:true})
+   return
+  }
+  go(4,{replace:true})
+  return
+ }
+
+ const tabIdx=SLUGS.findIndex(sl=>sl&&sl.toLowerCase()===rl)
+ if(tabIdx>=0){
+  page=tabIdx
+  if(rt!==SLUGS[tabIdx]){
+   const pObj={};params.forEach((v,k)=>{pObj[k]=v})
+   setUrl(SLUGS[tabIdx],pObj,true)
+  }
+  const resumable=new Set(['onthongminh','flashcard','thithu','oncausai','caudaluu'])
+  if(resumable.has(rl)&&s.inQuiz&&s.run&&!s.run.end&&s.run.route&&s.run.route.toLowerCase()===rl&&s.run.ids?.length){
+   resume({skipUrl:true})
+   return
+  }
+  go(tabIdx,{skipUrl:true,params})
+  return
+ }
+
+ if(rt!=='')setUrl('',null,true)
+ go(0,{skipUrl:true})
+ if(params.has('cuoiky'))document.querySelector('.grid article:last-child')?.scrollIntoView?.({block:'center'})
+}
+window.addEventListener('popstate',()=>applyRouteFromLocation())
+if(!CAN_PUSH_PATH)window.addEventListener('hashchange',()=>applyRouteFromLocation())
+applyRouteFromLocation()
 </script></html>
