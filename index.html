@@ -1,8 +1,92 @@
 <!doctype html><html lang=vi><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>TTHCM Study · Tư tưởng Hồ Chí Minh</title>
 <style>
-*{box-sizing:border-box}body{--bg:#f5f7fd;--paper:white;--ink:#172640;--mut:#607088;--line:#dfe5ef;--blue:#3655d9;--light:#edf1ff;margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Arial,sans-serif}body.dark{--bg:#101626;--paper:#1b253a;--ink:#eef3ff;--mut:#b3c0dc;--line:#33415c;--blue:#a6baff;--light:#29395b}
-aside,header,article,details{background:var(--paper);border:1px solid var(--line)}aside{position:fixed;inset:0 auto 0 0;width:244px;padding:24px 15px;overflow:auto}main{margin-left:244px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{padding:14px 4%;color:var(--mut);font-size:14px}section{width:92%;max-width:1160px;margin:32px auto}button,input,select{font:inherit;color:inherit;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:10px 14px;max-width:100%}button,summary{cursor:pointer;font-weight:600}button:hover,.active{color:var(--blue);background:var(--light)}button:disabled{opacity:.5;cursor:default}.primary,.primary:hover{background:#3756da;color:white;border:0;box-shadow:0 3px 8px #3555d522}nav button{display:block;text-align:left;width:100%;color:var(--mut);border:none;margin:3px 0}b,summary{color:var(--blue)}small{font-size:11px;letter-spacing:1px;font-weight:bold;display:block;margin:25px 10px 10px}small,footer,.mut{color:var(--mut)}.logo{font-size:21px;font-weight:bold;margin-left:7px}.logo i{background:#3856de;color:white;border-radius:12px;padding:8px;margin-right:8px}h1{font-size:31px;line-height:1.2;letter-spacing:-1px;margin:0 0 10px}h2{font-size:21px;margin-top:28px}h3{font-size:18px;line-height:1.4}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,272px),1fr));gap:18px;margin:26px 0}article,details{padding:21px;border-radius:17px;margin:14px 0;box-shadow:0 3px 6px #15244904}.grid article{margin:0;background:linear-gradient(215deg,color-mix(in srgb,var(--a) 7%,transparent),transparent 45%),var(--paper);display:flex;flex-direction:column}.grid h3{margin:14px 0 22px;max-width:240px}svg{float:right;color:var(--a)}label{font-size:13px;background:var(--light);color:var(--blue);padding:6px 10px;border-radius:7px;font-weight:bold}progress{accent-color:#405ce0;width:100%;height:9px;margin:auto 0 10px}footer{font-size:14px}.grid button{border:0;color:var(--blue);padding:6px}details p{max-width:80ch}nav span{display:inline-block;width:28px;font-size:17px}.opt{display:block;text-align:left;width:100%;margin:10px 0;font-weight:400;padding:15px}body{--good:#087953;--goodbg:#ecfbf5;--bad:#bf354c;--badbg:#fff0f1}body.dark{--good:#6be6b1;--goodbg:#133d35;--bad:#ff91a3;--badbg:#442937}.ok,.bad{background:var(--goodbg);color:var(--good);border-color:var(--good)}.bad{background:var(--badbg);color:var(--bad);border-color:var(--bad)}section{overflow-anchor:none}.quiz{max-width:820px;margin:auto}.nums button{padding:6px;min-width:38px;margin:3px}summary{line-height:1.6}input{width:100%}
-@media(max-width:980px){aside{position:static;width:100%;padding:14px}main{margin:0}nav{display:flex;overflow:auto;margin-top:12px}nav button{white-space:nowrap;width:auto}aside small,aside footer{display:none}section{margin:20px auto}header{font-size:12px}h1{font-size:25px}article{padding:15px}}
+*{box-sizing:border-box}
+body{--bg:#fbf8f1;--paper:#ffffff;--ink:#2b1a14;--mut:#756054;--line:#ebe0d0;--blue:#b8292f;--light:#fdf1ec;--gold:#d99b1e;--good:#087953;--goodbg:#ecfbf5;--bad:#bf2b3e;--badbg:#fff0f2;margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Arial,sans-serif;position:relative;min-height:100dvh}
+body.dark{--bg:#171210;--paper:#241c19;--ink:#fbf4ea;--mut:#ccbba8;--line:#43342c;--blue:#f5be4f;--light:#382a20;--gold:#f7c948;--good:#6be6b1;--goodbg:#133d35;--bad:#ff91a3;--badbg:#442530;color-scheme:dark}
+
+/* Subtle TTHCM Heritage Backdrop: Hoa Sen, Trống Đồng & Lăng Bác */
+.bg-emblem{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.bg-emblem::before{
+  content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(640px 420px at 95% 4%, rgba(217,155,30,.11), transparent 68%),
+    radial-gradient(540px 400px at 20% 96%, rgba(184,41,47,.075), transparent 70%);
+}
+body.dark .bg-emblem::before{
+  background:
+    radial-gradient(640px 420px at 95% 4%, rgba(245,190,79,.13), transparent 68%),
+    radial-gradient(540px 400px at 20% 96%, rgba(184,41,47,.12), transparent 70%);
+}
+.bg-emblem svg.heritage-ribbon{position:absolute;top:-16px;right:-16px;width:min(460px, 60vw);height:auto;opacity:.085;color:#c98a18}
+body.dark .bg-emblem svg.heritage-ribbon{opacity:.12;color:#f5c542}
+.bg-emblem svg.watermark{position:absolute;right:-26px;bottom:-22px;width:min(450px, 60vw);height:auto;opacity:.062;color:#b8292f}
+body.dark .bg-emblem svg.watermark{opacity:.078;color:#f5c542}
+
+aside,main{position:relative;z-index:1}
+aside,header,article,details{background:var(--paper);border:1px solid var(--line)}
+aside{position:fixed;inset:0 auto 0 0;width:244px;padding:22px 15px;overflow:auto;border-top:3px solid #b8292f}
+main{margin-left:244px}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{padding:14px 4%;color:var(--mut);font-size:14px;border-top:3px solid #b8292f}
+section{width:92%;max-width:1160px;margin:32px auto}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:10px 14px;max-width:100%}
+button,summary{cursor:pointer;font-weight:600}
+button:hover,.active{color:var(--blue);background:var(--light)}
+button:disabled{opacity:.5;cursor:default}
+.primary,.primary:hover{background:linear-gradient(135deg,#b8292f,#941b20);color:white;border:0;box-shadow:0 3px 10px rgba(184,41,47,.22)}
+nav button{display:block;text-align:left;width:100%;color:var(--mut);border:none;margin:3px 0}
+b,summary{color:var(--blue)}
+small{font-size:11px;letter-spacing:1px;font-weight:bold;display:block;margin:25px 10px 10px}
+small,footer,.mut{color:var(--mut)}
+.logo{font-size:20px;font-weight:bold;margin-left:5px;display:flex;align-items:center;gap:8px}
+.logo i{background:linear-gradient(135deg,#b8292f,#88171c);color:#fde068;border-radius:11px;width:34px;height:34px;display:inline-grid;place-items:center;font-style:normal;box-shadow:0 2px 8px rgba(184,41,47,.3);border:1px solid rgba(253,224,104,.5)}
+.logo i svg{float:none;width:20px;height:20px;color:#fde068}
+h1{font-size:31px;line-height:1.2;letter-spacing:-1px;margin:0 0 10px}
+h2{font-size:21px;margin-top:28px}
+h3{font-size:18px;line-height:1.4}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,272px),1fr));gap:18px;margin:26px 0}
+article,details{padding:21px;border-radius:17px;margin:14px 0;box-shadow:0 3px 8px rgba(85,40,20,.045)}
+.grid article{margin:0;background:linear-gradient(215deg,color-mix(in srgb,var(--a) 8%,transparent),transparent 46%),var(--paper);display:flex;flex-direction:column}
+.grid h3{margin:14px 0 22px;max-width:240px}
+.grid article > div > svg{float:right;color:var(--a)}
+label{font-size:13px;background:var(--light);color:var(--blue);padding:6px 10px;border-radius:7px;font-weight:bold;display:inline-block}
+progress{accent-color:#b8292f;width:100%;height:9px;margin:auto 0 10px}
+body.dark progress{accent-color:#f5be4f}
+footer{font-size:14px}
+.grid button{border:0;color:var(--blue);padding:6px;background:transparent}
+.grid button:hover{background:var(--light)}
+details p{max-width:80ch}
+nav span{display:inline-block;width:28px;font-size:17px}
+.opt{display:block;text-align:left;width:100%;margin:10px 0;font-weight:400;padding:15px}
+.ok,.bad{background:var(--goodbg);color:var(--good);border-color:var(--good)}
+.bad{background:var(--badbg);color:var(--bad);border-color:var(--bad)}
+section{overflow-anchor:none}
+.quiz{max-width:820px;margin:auto}
+.nums button{padding:6px;min-width:38px;margin:3px}
+summary{line-height:1.6}
+input{width:100%}
+
+/* Featured Lotus & Heritage Banner Card */
+.lotus-card{
+  position:relative;overflow:hidden;
+  border:1px solid #8c1b20;border-left:6px solid #f5c542;
+  background:linear-gradient(122deg,#7f151b 0%,#b8292f 54%,#9a1d23 100%);
+  color:#fffaf2;box-shadow:0 8px 24px rgba(145,25,30,.22);
+}
+body.dark .lotus-card{
+  background:linear-gradient(122deg,#631116 0%,#961f25 56%,#76151b 100%);
+  border-color:#b8292f;
+}
+.lotus-card .lotus-card-bg{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:210px;height:auto;opacity:.16;pointer-events:none}
+.lotus-card > *{position:relative;z-index:1}
+.lotus-card b{color:#ffe074;letter-spacing:.6px;font-size:13px}
+.lotus-card h2{margin:4px 0;color:#ffffff}
+.lotus-card .mut,.lotus-card footer{color:rgba(255,246,232,.88)}
+.lotus-card progress{margin-top:14px;accent-color:#f5c542}
+.lotus-card .btn-lotus{background:linear-gradient(135deg,#ffe074,#e5a91a);color:#540e12;border:0;font-weight:700;padding:11px 18px;box-shadow:0 4px 12px rgba(0,0,0,.22)}
+.lotus-card .btn-lotus:hover{background:linear-gradient(135deg,#ffea96,#f5bc24);color:#3d080b}
+
+@media(max-width:980px){aside{position:static;width:100%;padding:14px;border-top:3px solid #b8292f}header{border-top:1px solid var(--line)}main{margin:0}nav{display:flex;overflow:auto;margin-top:12px}nav button{white-space:nowrap;width:auto}aside small,aside footer{display:none}section{margin:20px auto}header{font-size:12px}h1{font-size:25px}article{padding:15px}}
 
 .quiz{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) clamp(222px,24vw,300px);gap:20px;align-items:start}
 .nums{position:sticky;top:16px;margin:0;padding:16px}
@@ -30,7 +114,43 @@ aside,header,article,details{background:var(--paper);border:1px solid var(--line
 .verdict{display:block;margin:20px 0 10px;font-size:17px}
 @media(max-width:720px){.quiz .opt{padding:11px;gap:10px}.opt span{width:29px;height:29px}}
 </style>
-<aside><div class=logo><i>◫</i>TTHCM<b>Study</b></div><small>TƯ TƯỞNG HỒ CHÍ MINH</small><nav id=menu></nav><footer id=stats></footer></aside>
+<!-- Subtle TTHCM Heritage Backdrop: Trống Đồng Sun, Hoa Sen & Lăng Bác -->
+<div class="bg-emblem" aria-hidden="true">
+  <svg class="heritage-ribbon" viewBox="0 0 420 260" fill="none" stroke="currentColor">
+    <!-- Trống đồng Đông Sơn concentric rings & sun rays at top-right -->
+    <circle cx="360" cy="40" r="190" stroke-width="2" stroke-dasharray="10 8" opacity=".55"/>
+    <circle cx="360" cy="40" r="150" stroke-width="2.5" opacity=".7"/>
+    <circle cx="360" cy="40" r="110" stroke-width="2" stroke-dasharray="6 6" opacity=".65"/>
+    <circle cx="360" cy="40" r="68" stroke-width="2.5" opacity=".8"/>
+    <g stroke-width="2" opacity=".75">
+      <line x1="360" y1="40" x2="180" y2="40"/><line x1="360" y1="40" x2="195" y2="110"/>
+      <line x1="360" y1="40" x2="235" y2="170"/><line x1="360" y1="40" x2="295" y2="210"/>
+      <line x1="360" y1="40" x2="360" y2="225"/>
+    </g>
+    <polygon points="354,18 361,38 382,38 365,50 371,70 354,58 337,70 343,50 326,38 347,38" fill="currentColor" stroke="none"/>
+  </svg>
+  <svg class="watermark" viewBox="0 0 300 240" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Lăng Chủ tịch Hồ Chí Minh clean architectural silhouette -->
+    <rect x="64" y="62" width="172" height="16" rx="2" fill="currentColor" fill-opacity=".18"/>
+    <rect x="78" y="48" width="144" height="14" rx="2" fill="currentColor" fill-opacity=".14"/>
+    <rect x="74" y="78" width="152" height="58"/>
+    <line x1="94" y1="78" x2="94" y2="136"/><line x1="114" y1="78" x2="114" y2="136"/>
+    <line x1="134" y1="78" x2="134" y2="136"/><line x1="166" y1="78" x2="166" y2="136"/>
+    <line x1="186" y1="78" x2="186" y2="136"/><line x1="206" y1="78" x2="206" y2="136"/>
+    <rect x="142" y="96" width="16" height="40" fill="currentColor" fill-opacity=".2"/>
+    <line x1="48" y1="136" x2="252" y2="136" stroke-width="3.2"/>
+    <line x1="38" y1="145" x2="262" y2="145" stroke-width="2.5"/>
+    <!-- Blooming Vietnamese Lotus (Hoa Sen Làng Sen) beneath -->
+    <path d="M150 156C136 176 136 202 150 220C164 202 164 176 150 156Z" fill="currentColor" fill-opacity=".22"/>
+    <path d="M150 218C122 204 106 184 108 164C126 170 142 186 150 218Z" fill="currentColor" fill-opacity=".16"/>
+    <path d="M150 218C178 204 194 184 192 164C174 170 158 186 150 218Z" fill="currentColor" fill-opacity=".16"/>
+    <path d="M148 220C106 218 82 202 74 182C98 180 124 194 148 220Z" fill="currentColor" fill-opacity=".12"/>
+    <path d="M152 220C194 218 218 202 226 182C202 180 176 194 152 220Z" fill="currentColor" fill-opacity=".12"/>
+    <!-- Golden Star above -->
+    <polygon points="150,10 155,25 171,25 158,34 163,49 150,40 137,49 142,34 129,25 145,25" fill="currentColor" stroke="none"/>
+  </svg>
+</div>
+<aside><div class=logo><i><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C10 6.5 10 10.5 12 14C14 10.5 14 6.5 12 3Z"/><path d="M12 14.5C8.5 12.2 6.2 9.4 6.2 6.4C8.8 7.5 10.9 10.2 12 14.5Z" opacity=".88"/><path d="M12 14.5C15.5 12.2 17.8 9.4 17.8 6.4C15.2 7.5 13.1 10.2 12 14.5Z" opacity=".88"/><path d="M11.6 15.6C7 15.6 3.5 13.7 2.5 10.8C5.8 10.6 9.1 12.4 11.6 15.6Z" opacity=".76"/><path d="M12.4 15.6C17 15.6 20.5 13.7 21.5 10.8C18.2 10.6 14.9 12.4 12.4 15.6Z" opacity=".76"/><path d="M6 18.2C8.5 19.6 15.5 19.6 18 18.2C16.2 20.4 7.8 20.4 6 18.2Z"/></svg></i><span>TTHCM<b>Study</b></span></div><small>TƯ TƯỞNG HỒ CHÍ MINH</small><nav id=menu></nav><footer id=stats></footer></aside>
 <main><header><span id=crumb></span><div><button onclick="backup()">Xuất JSON</button> <button onclick="document.getElementById('upload').click()">Nhập JSON</button><input id="upload" style="display:none" type=file accept=".json" onchange="restore(this)"> <button onclick="go(4)">⌕ Tìm câu hỏi</button> <button aria-label="Sáng tối" onclick="s.dark=document.body.classList.toggle('dark');save()">◐</button></div></header><section id=app></section></main>
 <script>
 
@@ -69,7 +189,7 @@ const btn=(x,f,p='')=>'<button class="'+p+'" onclick="'+f+'">'+x+'</button>',sta
 function go(i){clearInterval(timer);page=i;side();scrollTo(0,0);let a=D.filter(done),w=D.filter(wrong),h='<h1>'+titles[i]+'</h1>'
 if(s.run)h+='<article class=row>Bài đang làm · Câu '+(s.run.i+1)+'/'+s.run.ids.length+btn('Tiếp tục','resume()')+'</article>'
 if(i===3||i===0){if(i===3)h=h.replace('Ôn theo chương','Ôn tập theo chương')
-if(i===0)h+='<article>'+bar(D)+'<h3>'+ (a.length-w.length)+' câu đúng · '+w.length+' câu sai · '+(D.length-a.length)+' câu chưa học</h3></article>'
+if(i===0){const ck=chapter(6);h+='<article class="lotus-card"><svg class="lotus-card-bg" viewBox="0 0 220 160" fill="#ffe074" aria-hidden="true"><polygon points="154,10 159,25 175,25 162,34 167,49 154,40 141,49 146,34 133,25 149,25"/><path d="M110 42C94 68 94 102 110 126C126 102 126 68 110 42Z"/><path d="M110 126C78 108 58 84 60 58C82 66 100 88 110 126Z" opacity=".82"/><path d="M110 126C142 108 162 84 160 58C138 66 120 88 110 126Z" opacity=".82"/><path d="M108 130C62 128 34 108 24 84C52 82 82 100 108 130Z" opacity=".68"/><path d="M112 130C158 128 186 108 196 84C168 82 138 100 112 130Z" opacity=".68"/><path d="M62 142C86 152 134 152 158 142C140 156 80 156 62 142Z" opacity=".75"/></svg><div class=row><div><b>★ BỘ ĐỀ ÔN CUỐI KỲ</b><h2>'+ck.length+' câu trọng tâm ôn thi cuối kỳ</h2><div class=mut>Tổng hợp kiến thức cốt lõi 6 chương Tư tưởng Hồ Chí Minh · Luyện nhanh trước ngày thi</div></div><button class="btn-lotus" onclick="begin(chapter(6))">Luyện '+ck.length+' câu</button></div>'+bar(ck)+'</article><article>'+bar(D)+'<h3>'+ (a.length-w.length)+' câu đúng · '+w.length+' câu sai · '+(D.length-a.length)+' câu chưa học</h3></article>'}
 h+='<div class="row mut">' + D.length + ' câu hỏi · 6 chương + ôn cuối kỳ '+startBtn('▷　Luyện tổng hợp','begin(mix(D))')+'</div><div class=grid>'+groups.map((x,j)=>'<article style="--a:'+['#425bdd','#099786','#9955d6','#e78c24','#e35b80','#318dc6','#bf5225'][j]+'"><div><svg width="76" height="55" viewBox="0 0 80 58" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 13v34l36 9 36-9V13M9 6q18 0 31 11Q53 6 71 6v34q-16 0-31 11Q25 40 9 40Z M40 17v34M15 14q10 1 19 7M15 21q10 1 19 7M15 28q10 1 19 7M46 29q10-7 19-7M46 36q10-7 19-7"/><path fill="currentColor" d="M56 9v14l4-4 4 1V7Z"/></svg><label>'+groupName(j)+'</label><footer style="margin-top:10px">'+chapter(j).length+' câu</footer></div><h3>'+x+'</h3>'+bar(chapter(j)).replace('</footer>',btn('▶　Ôn chương','begin(chapter('+j+'))')+'</footer>').replace('<footer>','<footer class=row>')+'</article>').join('')+'</div><h2>Trọng tâm từng chương</h2>'+notes()}
 if(i===9)h+=notes()
 if(i===1)h+='<article>Ưu tiên câu sai, sau đó là câu chưa học. Mỗi lượt tối đa 20 câu.<p>'+startBtn('Bắt đầu','begin([...mix(D.filter(wrong)),...mix(D.filter(q=>!done(q))),...mix(D.filter(q=>done(q)&&!wrong(q)))].slice(0,20))')+'</p></article>'
