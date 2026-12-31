@@ -202,7 +202,7 @@ h+='<div class="row mut">' + D.length + ' câu hỏi · 6 chương + ôn cuối 
 if(i===9)h+=notes()
 if(i===1)h+='<article>Ưu tiên câu sai, sau đó là câu chưa học. Mỗi lượt tối đa 20 câu.<p>'+startBtn('Bắt đầu','begin([...mix(D.filter(wrong)),...mix(D.filter(q=>!done(q))),...mix(D.filter(q=>done(q)&&!wrong(q)))].slice(0,20))')+'</p></article>'
 if(i===2||i===5)h+='<article class=row>'+filter().replace('onchange="list()"','')+(i===5?'<select id=count>'+[10,20,30,40,50].map(n=>'<option>'+n+'</option>').join('')+'</select> câu · 1 phút/câu. Nếu chương có ít câu hơn, đề lấy toàn bộ chương.':'Lật thẻ để xem đáp án.')+startBtn('Bắt đầu','begin(mix(+ch.value<0?D:chapter(+ch.value)).slice(0,'+(i===5?'+count.value':'D.length')+'),'+i+')')+'</article>'
-if([4,6,7].includes(i))h+='<article><input id=findq placeholder="Nhập từ khóa…" oninput="list()"><p class=row>'+filter()+'<span id=qty></span></p></article><div id=results></div>'
+if([4,6,7].includes(i))h+='<article><input id=findq placeholder="Nhập từ khóa…" oninput="window.list()"><p class=row>'+filter()+'<span id=qty></span></p></article><div id=results></div>'
 if(i===8)h+='<article>'+bar(D)+'</article>'+ (s.logs.map(x=>'<article>'+x.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</article>').join('')||'Chưa có lượt hoàn thành.')
 app.innerHTML=h;if([4,6,7].includes(i))list()}
 let pool
